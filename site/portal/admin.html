@@ -11,7 +11,7 @@
 <title>MPA Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/portal/app.css?v=276">
+<link rel="stylesheet" href="/portal/app.css?v=277">
 </head>
 <body>
 <div class="wrap">
@@ -42,7 +42,7 @@
   </div>
 </div>
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="/portal/lessons.js?v=278"></script>
+<script src="/portal/lessons.js?v=279"></script>
 <script>
 const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);const msg=(t,k)=>{$("m").textContent=t;$("m").className="msg "+(k||"")};const api=async(method,body,q="")=>{const r=await fetch("/api/students"+q,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):void 0});if(r.status===401)location.replace("/portal/");return{ok:r.ok,status:r.status,d:await r.json().catch(()=>({}))}};let students=[];async function load(){const{d}=await api("GET");students=d.students||[];$("list").innerHTML=students.length?students.map(s=>`<tr data-id="${esc(s.id)}">
       <td><input class="f nm" value="${esc(s.name)}"></td>
