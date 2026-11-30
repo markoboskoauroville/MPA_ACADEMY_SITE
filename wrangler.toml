@@ -1,0 +1,8 @@
+name = "mpa-academy"
+pages_build_output_dir = "site"
+compatibility_date = "2024-09-23"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+script_name = "mpa-hub"

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mantreshwar Percussions Academy · Online frame drum lessons</title>
+<meta name="description" content="Online frame drum lessons, one to one with Mantreshwar: strokes, accents, traditional rhythms and creating your own rhythm. Start with a free lesson.">
+
+<link rel="canonical" href="https://mpa.markobosko.org/">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="frame drum lessons, online drum lessons, percussion academy, rhythm lessons, darbuka, riq, bendir, tar, DUM TAK ka, accents, Maqsum, Mantreshwar, free drum lesson">
+<meta name="author" content="Mantreshwar, Mantreshwar Percussions Academy">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mpa.markobosko.org/">
+<meta property="og:site_name" content="Mantreshwar Percussions Academy">
+<meta property="og:title" content="Mantreshwar Percussions Academy · Online frame drum lessons">
+<meta property="og:description" content="Online frame drum lessons, one to one with Mantreshwar: strokes, accents, traditional rhythms and creating your own rhythm. Start with a free lesson.">
+<meta property="og:image" content="https://mpa.markobosko.org/portal/img/welcome-mantreshwar-v3.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mantreshwar Percussions Academy · Online frame drum lessons">
+<meta name="twitter:description" content="Online frame drum lessons, one to one with Mantreshwar: strokes, accents, traditional rhythms and creating your own rhythm. Start with a free lesson.">
+<meta name="twitter:image" content="https://mpa.markobosko.org/portal/img/welcome-mantreshwar-v3.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "EducationalOrganization", "@id": "https://mpa.markobosko.org/#academy", "name": "Mantreshwar Percussions Academy", "alternateName": "MPA", "url": "https://mpa.markobosko.org/", "logo": "https://mpa.markobosko.org/favicon.svg", "image": "https://mpa.markobosko.org/portal/img/welcome-mantreshwar-v3.webp", "description": "Online frame drum lessons, one to one with Mantreshwar: strokes, accents, traditional rhythms and the art of creating rhythm.", "founder": {"@type": "Person", "name": "Mantreshwar", "jobTitle": "Frame drum teacher"}, "email": "mantreshvar.margii@gmail.com", "publisher": {"@type": "Organization", "name": "Mantra Productions"}}, {"@type": "WebSite", "name": "Mantreshwar Percussions Academy", "url": "https://mpa.markobosko.org/"}]}</script>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/app.css">
+<style>
+:root{--figh:min(94vh,74vw);--figw:calc(var(--figh)*828/1024)}html,body{background:#030200}body{overflow-x:hidden}.fig{position:fixed;left:0;bottom:0;height:var(--figh);width:auto;pointer-events:none;user-select:none;animation:arrive 1.2s ease-out both}@keyframes arrive{from{opacity:0}to{opacity:1}}.center{position:fixed;left:calc(var(--figw)*.981 + 28px);bottom:calc(var(--figh)*.38 - 17px);max-width:min(520px,calc(100vw - var(--figw)*.981 - 52px));padding:0}.center .msg{position:absolute;top:100%;left:0;margin-top:14px;width:100%}.go .num.empty{width:34px;height:34px}h1{font-family:var(--fc);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:28px;margin:0 0 6px}.sub{color:var(--dim);margin:0 0 34px}@media (max-width:820px),(max-aspect-ratio:1/1){:root{--figh:min(58vh,96vw)}.center{position:relative;left:auto;bottom:auto;max-width:520px;margin:0 auto;padding:12vh 16px 0}.center .msg{position:static}}@media (prefers-reduced-motion:reduce){.fig{animation:none}}
+</style>
+</head>
+<body>
+<img class="fig" src="/portal/img/welcome-mantreshwar-v3.webp" alt="Mantreshwar with his frame drum">
+<div class="center">
+  <h1>Mantreshwar Percussions Academy</h1>
+  <p class="sub">Student portal</p>
+  <div class="step"><button class="go" id="g"><span class="num empty"></span><span class="w">Sign in with Google</span></button></div>
+  
+  <div class="step" style="margin-top:6px"><button class="go" id="free" onclick="location.href='/free/'"><span class="num empty"></span><span class="w">Free Lessons</span></button></div>
+  <div class="msg" id="m"></div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const CLIENT="260195292447-iucr95n1oc2burmm9o598ilh43vhompd.apps.googleusercontent.com";const m=document.getElementById("m");const NEXT=(()=>{const n=new URLSearchParams(location.search).get("next")||"";return/^\/portal\/[a-z]/.test(n)&&!n.includes("//")?n:""})();if(NEXT.startsWith("/portal/room"))document.querySelector(".sub").textContent="Sign in to enter the classroom";fetch("/api/me").then(r=>r.ok?r.json():null).then(w=>{if(w)location.replace(NEXT||(w.role==="admin"?"/portal/admin":"/portal/student?s="+w.sid))});document.getElementById("g").onclick=()=>{if(!window.google||!google.accounts||!google.accounts.oauth2){m.textContent="Google did not load: try again";m.className="msg bad";return}google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:"openid email profile",prompt:"select_account",callback:async t=>{if(!t.access_token){m.textContent="Google said no";m.className="msg bad";return}m.textContent="Signing in…";m.className="msg";const r=await fetch("/api/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_token:t.access_token})});const d=await r.json().catch(()=>({}));if(r.ok)return location.replace(NEXT||d.go);if(d.error==="waiting"){m.innerHTML="Welcome"+(d.name?", "+d.name.replace(/[<&>]/g,""):"")+". Mantreshwar will open your page for <b>"+d.email.replace(/[<&>]/g,"")+"</b>; then sign in again.";m.className="msg good";return}m.textContent="Sign-in failed ("+(d.error||r.status)+")";m.className="msg bad"}}).requestAccessToken()};
+</script>
+<script src="https://speechifykeys.markobosko.org/speechify-keys.js" defer></script>
+</body>
+</html>

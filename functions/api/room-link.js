@@ -1,0 +1,1 @@
+import{json,roomLink}from"../_lib.js";export async function onRequestGet({request,data,env}){const url=new URL(request.url);const id=url.searchParams.get("s")||"";const who=data.who;if(who.link)return json({error:"login"},403);if(who.role!=="admin"&&who.sid!==id)return json({error:"not your classroom"},403);return json({link:await roomLink(env,url.origin,id)})}

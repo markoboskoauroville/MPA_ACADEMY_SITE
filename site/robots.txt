@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /$
+Allow: /free/
+Allow: /portal/img/
+Allow: /portal/app.css
+Allow: /portal/samples/
+Allow: /favicon.svg
+Disallow: /portal/
+Disallow: /api/
+Disallow: /r/
+Sitemap: https://mpa.markobosko.org/sitemap.xml

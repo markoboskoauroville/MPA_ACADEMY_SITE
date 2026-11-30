@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/app.css?v=274">
+</head>
+<div class="wrap">
+  <div class="top"><span class="name">Mantreshwar Percussions Academy</span><span class="tsep" id="sep1" hidden>|</span><span class="name stname" id="stname" hidden></span><span class="tsep" id="sep2" hidden>|</span><a class="name lablink tab" id="toplessons" href="#lessons" hidden>Lessons</a><span class="tsep" id="sep3" hidden>|</span><a class="name lablink tab" id="topclass" href="#classroom" hidden>Classroom</a><a class="name lablink" id="lablink" href="/portal/admin#lab" hidden>Lab</a><span class="tsep" id="editsep" hidden>|</span><a class="name lablink" id="editbtn" href="#" hidden>Edit</a><span class="sp"></span><a class="who" id="adminlink" href="/portal/admin" hidden>Students</a><span class="who" id="who"></span><button class="link" id="out">Sign out</button></div>
+  <h1 class="welcome" id="welcome" style="font-family:var(--fc);font-weight:700;font-size:34px;letter-spacing:.04em;text-transform:uppercase;margin:18px 0 6px"></h1>
+
+  <div class="tabs2" id="tabs2" hidden><a class="lablink tab" href="#lessons">Lessons</a><span class="bar">|</span><a class="lablink tab" href="#classroom">Classroom</a></div>
+
+  <div id="tabClassroom" hidden>
+  <div class="part" id="cd"></div>
+  <div class="part">
+    <div class="step"><a id="enter" style="text-decoration:none"><button class="go"><span class="w">Enter the classroom</span></button></a></div>
+  </div>
+
+  <div class="part">
+    <div class="label" style="margin-bottom:8px">The classroom link, like a Zoom link: it asks for the Google sign-in, then opens the classroom</div>
+    <div class="row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <input class="f" id="link" readonly style="flex:1;min-width:240px;font-family:var(--mono);font-size:14px">
+      <span class="pipes"><button id="copy">Copy</button></span>
+    </div>
+    <div class="msg" id="m"></div>
+  </div>
+  </div>
+
+  <div id="tabLessons"><div class="part" id="lessons"></div></div>
+
+  
+  <div id="tabDownloads" hidden></div>
+</div>
+<script src="/portal/vplayer.js?v=7"></script>
+<script src="/portal/lessons.js?v=275"></script>
+<script src="/portal/countdown.js?v=123"></script>
+<style>
+.tabs2{display:flex;gap:10px;align-items:center;font-family:var(--fc);font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 6px}.tabs2 .bar{color:var(--slate)}.dl{display:grid;gap:12px;max-width:760px}.dl a{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);background:var(--bg2)}.dl a:hover{border-color:var(--amber)}.dl b{font-family:var(--fc);font-weight:700;font-size:20px;letter-spacing:.05em;text-transform:uppercase}.dl span{grid-column:1;color:var(--dim);font-size:15px;line-height:1.4}.dl i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-family:var(--mono);color:var(--amber);font-size:14px}.lablink.tab.on{color:var(--amber2);text-decoration:underline;text-underline-offset:5px}
+</style>
+<script>
+function showTab(){const t=location.hash==="#classroom"?"classroom":"lessons";document.getElementById("tabClassroom").hidden=t!=="classroom";document.getElementById("tabLessons").hidden=t!=="lessons";document.getElementById("tabDownloads").hidden=t!=="downloads";document.querySelectorAll(".lablink.tab").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+t))}addEventListener("hashchange",showTab);
+</script>
+<script>
+const $=id=>document.getElementById(id);const RAW=new URLSearchParams(location.search).get("s")||"";const S=RAW.replace(/_edit$/,"");const QP=new URLSearchParams(location.search);let VIEW=QP.get("view")==="1"||QP.get("as")==="student";let EDIT=RAW.endsWith("_edit");(async()=>{const w=await(await fetch("/api/me")).json();if(EDIT&&w.role!=="admin"){document.querySelector(".wrap").innerHTML='<h1 class="welcome" style="font-family:var(--fc);font-weight:700;font-size:30px;letter-spacing:.04em;text-transform:uppercase;margin:60px 0;text-align:center">You are not admin. You cannot access this.</h1>';return}if(w.role==="admin"){if(QP.get("as")==="student"||QP.get("view")==="1"){VIEW=true;EDIT=false}else{EDIT=true;VIEW=false}}if(w.role==="admin"){const t=document.querySelector(".top .name");t.style.cursor="pointer";t.title="Back to the admin page";t.onclick=()=>location.href="/portal/admin"}$("who").textContent=w.role==="admin"?"Mantreshwar · teacher":w.name||w.email;$("adminlink").hidden=true;$("lablink").hidden=true;const asStudent=w.role!=="admin"||VIEW;if(asStudent)$("who").hidden=true;$("toplessons").hidden=$("topclass").hidden=$("sep2").hidden=$("sep3").hidden=!asStudent;$("tabs2").hidden=true;showTab();if(VIEW)$("out").hidden=true;const ri=await fetch("/api/room-info?s="+encodeURIComponent(S));if(ri.ok){const r=await ri.json();$("welcome").textContent=w.role!=="admin"||VIEW?"":"Welcome "+r.name;$("welcome").hidden=w.role!=="admin"||VIEW;document.title=r.name+" · MPA";{$("stname").textContent=r.name;$("stname").hidden=false;$("sep1").hidden=false}}$("enter").href="/portal/room?s="+encodeURIComponent(S)+(VIEW?"&view=1":"");const l=await fetch("/api/room-link?s="+encodeURIComponent(S));if(l.ok)$("link").value=(await l.json()).link;const edit=w.role==="admin"&&EDIT;if(edit){$("editbtn").hidden=$("editsep").hidden=false;$("editbtn").textContent="Her view";$("editbtn").href="/portal/student?s="+encodeURIComponent(S)+"&as=student"}if(w.role==="admin"){const q=encodeURIComponent(S),mk=(t,h,on)=>`<a class="name lablink${on?" on":""}" href="${h}">${t}</a>`;const box=document.createElement("span");box.className="tsep";box.style.display="contents";box.innerHTML='<span class="tsep">|</span>'+mk("Edit","/portal/student?s="+q,!VIEW)+'<span class="tsep">|</span>'+mk("View","/portal/student?s="+q+"&as=student",VIEW);$("stname").after(box);$("editbtn").hidden=$("editsep").hidden=true}window.mpaLessons&&mpaLessons.start(edit,edit);const sched=(await(await fetch("/api/schedule")).json()).sessions||[];const mine=sched.filter(x=>x.id===S);window.mpaCountdown&&mpaCountdown.startWith($("cd"),mine,w.role==="admin"&&!VIEW,{[S]:$("link").value})})();$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("link").value)}catch{$("link").select();document.execCommand("copy")}$("m").textContent="Copied: send it like a Zoom link";$("m").className="msg good"};$("out").onclick=async()=>{await fetch("/api/logout");location.replace("/portal/")};
+</script>
+<script src="/portal/topbar.js?v=183"></script>
+<script src="https://speechifykeys.markobosko.org/speechify-keys.js" defer></script>
+</body>
+</html>

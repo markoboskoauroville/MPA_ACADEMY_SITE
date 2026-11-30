@@ -1,0 +1,1 @@
+import{guestFromKey}from"../_lib.js";export async function onRequestGet({request,params,env}){const url=new URL(request.url);const[room,key]=String(params.key||"").split(".");const guest=await guestFromKey(env,room,key);return Response.redirect(guest?`${url.origin}/portal/room?s=${room}`:`${url.origin}/portal/`,302)}

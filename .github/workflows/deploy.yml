@@ -1,0 +1,83 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      hub:
+        description: also deploy the hub Worker
+        type: boolean
+        default: false
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Secrets present?
+        id: creds
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          K: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+        run: |
+          if [ -z "$T" ] || [ -z "$A" ] || [ -z "$K" ]; then
+            echo "::notice::secrets not set, nothing deployed"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "ref=$(tr -d '[:space:]' < PRIVATE_REF)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Private files
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: markoboskoauroville/mpa-academy
+          ref: ${{ steps.creds.outputs.ref }}
+          ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: .private
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            website/site/portal/video/
+            website/site/portal/downloads/
+            website/site/portal/toning/
+            website/site/portal/rec.js
+            website/functions/_private.js
+      - name: Put them in place
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          P=.private/website
+          cp -R "$P/site/portal/video" "$P/site/portal/downloads" "$P/site/portal/toning" site/portal/
+          cp "$P/site/portal/rec.js" site/portal/rec.js
+          cp "$P/functions/_private.js" functions/_private.js
+          rm -rf .private
+          test -s functions/_private.js && test -s site/portal/video/series.json && test -s site/portal/downloads/index.html && test -n "$(ls site/portal/toning)"
+      - name: Did the hub change?
+        id: hub
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          if [ "${{ inputs.hub }}" = "true" ] || git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^hub/'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Hub Worker
+        if: steps.creds.outputs.ready == 'true' && steps.hub.outputs.changed == 'true'
+        working-directory: hub
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 deploy
+      - name: Site and Functions
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 pages deploy site --project-name mpa-academy --branch main --commit-hash "$GITHUB_SHA" --commit-message "$GITHUB_SHA"

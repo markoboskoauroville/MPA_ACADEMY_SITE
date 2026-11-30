@@ -1,0 +1,6 @@
+/portal/video/*.m3u8
+  Cache-Control: no-cache
+/portal/video/*/meta.json
+  Cache-Control: no-cache
+/portal/video/series.json
+  Cache-Control: no-cache

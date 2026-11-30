@@ -1,0 +1,1 @@
+import{json,hubFetch}from"../_lib.js";export async function onRequest({request,data,env}){if(data.who.role!=="admin")return json({error:"admin"},403);if(request.method==="GET")return hubFetch(env,"/settings");if(request.method==="PUT")return hubFetch(env,"/settings",{method:"PUT",body:await request.text()});return json({error:"method"},405)}

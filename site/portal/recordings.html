@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MPA Recordings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="name">Mantreshwar Percussions Academy</span><a class="name lablink" href="/portal/admin#lab" onclick="setTimeout(() => document.getElementById('lab').scrollIntoView({ behavior: 'smooth' }), 0)">Lab</a><span class="sp"></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button></div>
+
+  <div class="part">
+    <div class="label" style="margin-bottom:10px">Recordings: Google Drive</div>
+    <div class="step"><button class="go" id="gd"><span class="num">R1</span><span class="w" id="gdw">Connect Google Drive</span></button><span class="msg" id="gdm" style="margin:0"></span></div>
+    <div class="step" style="margin-top:12px"><button class="go" id="mkf" disabled><span class="num">R2</span><span class="w">Create the folders</span></button><span class="label" style="text-transform:none;letter-spacing:0">MPA Academy › MPA Recordings › date and start time of each recording</span></div>
+    <div class="msg" id="recm" style="margin-top:10px"></div>
+  </div>
+
+</div>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);const GCLIENT="260195292447-iucr95n1oc2burmm9o598ilh43vhompd.apps.googleusercontent.com";let driveToken=null;async function showRec(){const r=await fetch("/api/settings");const st=r.ok?await r.json():{};$("recm").innerHTML=st.recFolderId?'Recording folder: <a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/'+encodeURIComponent(st.recFolderId)+'">'+esc(st.recFolderName||st.recFolderId)+"</a>":"No recording folder yet";$("recm").className="msg "+(st.recFolderId?"good":"")}$("gd").onclick=()=>{if(!window.google||!google.accounts){$("gdm").textContent="Google did not load: try again";$("gdm").className="msg bad";return}google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:"https://www.googleapis.com/auth/drive.file openid email",prompt:"consent",callback:async t=>{if(!t.access_token){$("gdm").textContent="Google said no";$("gdm").className="msg bad";return}driveToken=t.access_token;const u=await(await fetch("https://www.googleapis.com/drive/v3/about?fields=user",{headers:{authorization:"Bearer "+driveToken}})).json().catch(()=>({}));$("gdw").textContent="Google Drive connected";$("gdm").textContent=u.user?u.user.emailAddress:"";$("gdm").className="msg good";$("mkf").disabled=false}}).requestAccessToken()};async function driveFolder(name,parent){const q=encodeURIComponent(`name='${name}' and mimeType='application/vnd.google-apps.folder' and trashed=false`+(parent?` and '${parent}' in parents`:` and 'root' in parents`));const found=await(await fetch("https://www.googleapis.com/drive/v3/files?fields=files(id,name)&q="+q,{headers:{authorization:"Bearer "+driveToken}})).json().catch(()=>({}));if(found.files&&found.files[0])return found.files[0];const r=await fetch("https://www.googleapis.com/drive/v3/files?fields=id,name",{method:"POST",headers:{authorization:"Bearer "+driveToken,"content-type":"application/json"},body:JSON.stringify({name,mimeType:"application/vnd.google-apps.folder",parents:parent?[parent]:void 0})});return r.json()}$("mkf").onclick=async()=>{const root=await driveFolder("MPA Academy");const rec=root.id&&await driveFolder("MPA Recordings",root.id);if(!rec||!rec.id){$("recm").textContent="Drive did not make the folders";$("recm").className="msg bad";return}await fetch("/api/settings",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({recFolderId:rec.id,recFolderName:"MPA Academy › MPA Recordings",recRootId:root.id})});showRec()};showRec();$("out").onclick=async()=>{await fetch("/api/logout");location.replace("/portal/")};fetch("/api/me").then(r=>r.json()).then(w=>{$("who").textContent=w.email});
+</script>
+<script src="/portal/topbar.js?v=183"></script>
+<script src="https://speechifykeys.markobosko.org/speechify-keys.js" defer></script>
+</body>
+</html>

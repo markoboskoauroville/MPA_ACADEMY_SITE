@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MPA Classroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="name">Mantreshwar Percussions Academy</span><a class="name lablink" href="/portal/admin#lab" onclick="setTimeout(() => document.getElementById('lab').scrollIntoView({ behavior: 'smooth' }), 0)">Lab</a><span class="sp"></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button></div>
+
+  <h1 class="welcome" style="font-family:var(--fc);font-weight:700;font-size:34px;letter-spacing:.04em;text-transform:uppercase;margin:18px 0 6px">Classroom</h1>
+  <div class="part">
+    <div class="step"><a href="/portal/room?s=test" style="text-decoration:none"><button class="go"><span class="w">Enter my classroom</span></button></a>
+      <a href="/portal/remote?s=test" style="text-decoration:none"><button class="go"><span class="w">Remote control</span></button></a>
+      <span class="label" style="text-transform:none;letter-spacing:0">your own classroom, for trying things with your phone</span></div>
+  </div>
+  <div class="part" id="cd"></div>
+  <div class="part">
+    <table class="list"><thead><tr><th>Student</th><th>Classroom</th><th>Remote control</th><th>Classroom link</th></tr></thead><tbody id="list"></tbody></table>
+    <div class="msg" id="m"></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);(async()=>{const{students=[]}=await(await fetch("/api/students")).json();$("list").innerHTML=students.map(s=>`<tr><td>${esc(s.name)}</td><td><a href="/portal/room?s=${esc(s.id)}">Enter ${esc(s.name)}'s classroom</a></td><td><a href="/portal/remote?s=${esc(s.id)}">Remote control</a></td><td><span class="pipes" style="font-size:15px"><button class="cp" data-id="${esc(s.id)}">Copy</button></span></td></tr>`).join("")||'<tr><td colspan="4" class="label">No students yet</td></tr>';$("list").onclick=async e=>{const b=e.target.closest(".cp");if(!b)return;const{link}=await(await fetch("/api/room-link?s="+encodeURIComponent(b.dataset.id))).json();try{await navigator.clipboard.writeText(link);$("m").textContent="Copied: "+link}catch{$("m").textContent=link}$("m").className="msg good"}})();$("out").onclick=async()=>{await fetch("/api/logout");location.replace("/portal/")};fetch("/api/me").then(r=>r.json()).then(w=>{$("who").textContent=w.email});
+</script>
+<script src="/portal/countdown.js?v=123"></script>
+<script>
+(async()=>{const{students=[]}=await(await fetch("/api/students")).json();const links={};await Promise.all(students.map(async s=>{try{links[s.id]=(await(await fetch("/api/room-link?s="+encodeURIComponent(s.id))).json()).link}catch{}}));mpaCountdown.start(document.getElementById("cd"),true,links)})();
+</script>
+<script src="/portal/topbar.js?v=183"></script>
+<script src="https://speechifykeys.markobosko.org/speechify-keys.js" defer></script>
+</body>
+</html>

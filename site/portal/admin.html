@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MPA Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/app.css?v=274">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="name">Mantreshwar Percussions Academy</span><a class="name lablink" href="/portal/admin#lab" onclick="setTimeout(() => document.getElementById('lab').scrollIntoView({ behavior: 'smooth' }), 0)">Lab</a><span class="sp"></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button></div>
+
+  <div class="part">
+    <div class="step"><button class="go" id="add"><span class="num">2</span><span class="w">Add student</span></button>
+      <input class="f" id="nm" placeholder="Student's name" style="flex:1;min-width:180px"></div>
+    <div class="msg" id="m"></div>
+  </div>
+
+  <div class="part" id="lab" style="scroll-margin-top:12px"></div>
+
+  
+  <div class="part" id="labstudents"><div class="label" style="margin-bottom:8px">Students' pages</div><span class="pipes" id="stlinks"></span></div>
+
+  
+  <div class="part" id="bkpart"><div class="row" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><span class="label">Backup on GitHub</span><span id="bk" style="font-family:var(--mono);font-size:13px"></span>
+    <span class="pipes" style="font-size:15px"><button id="bknow">Backup now</button><span class="bar">|</span><a id="bkrepo" target="_blank" rel="noopener"><button>Open on GitHub</button></a><span class="bar">|</span><button id="bkrestore">Restore from GitHub</button></span></div></div>
+
+  <div class="part" id="waitpart" hidden>
+    <div class="label" style="margin-bottom:6px">Waiting: signed in with Google, not linked yet</div>
+    <table class="list"><thead><tr><th>Google account</th><th>Link to student</th><th>Seen</th><th></th></tr></thead><tbody id="wait"></tbody></table>
+  </div>
+
+  <div class="part">
+    <table class="list"><thead><tr><th>Student</th><th>Google account</th><th>Page</th><th>Classroom link</th><th></th></tr></thead><tbody id="list"></tbody></table>
+  </div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="/portal/lessons.js?v=275"></script>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);const msg=(t,k)=>{$("m").textContent=t;$("m").className="msg "+(k||"")};const api=async(method,body,q="")=>{const r=await fetch("/api/students"+q,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):void 0});if(r.status===401)location.replace("/portal/");return{ok:r.ok,status:r.status,d:await r.json().catch(()=>({}))}};let students=[];async function load(){const{d}=await api("GET");students=d.students||[];$("list").innerHTML=students.length?students.map(s=>`<tr data-id="${esc(s.id)}">
+      <td><input class="f nm" value="${esc(s.name)}"></td>
+      <td><input class="f em" value="${esc(s.email||"")}" placeholder="their Google address"></td>
+      <td><a href="/portal/student?s=${esc(s.id)}&as=student" title="exactly as the student sees it">page</a> · <a href="/portal/student?s=${esc(s.id)}_edit" title="add, remove, rearrange from the Lab">edit</a> · <a href="/portal/room?s=${esc(s.id)}">classroom</a></td>
+      <td><span class="pipes" style="font-size:15px"><button class="cp" data-id="${esc(s.id)}">Copy</button></span></td>
+      <td><button class="x" title="Remove ${esc(s.name)}">✕</button></td></tr>`).join(""):'<tr><td colspan="5" class="label">No students yet</td></tr>';$("stlinks").innerHTML=students.map(x=>`<a href="/portal/student?s=${esc(x.id)}_edit"><button>${esc(x.name)}</button></a>`).join('<span class="bar">|</span>')||'<span class="label">No students yet</span>';const p=d.pending||[];$("waitpart").hidden=!p.length;$("wait").innerHTML=p.map(w=>`<tr data-email="${esc(w.email)}"><td>${esc(w.name?w.name+" · ":"")}${esc(w.email)}</td>
+      <td><select class="f ln"><option value="">choose…</option><option value="+">new student: ${esc(w.name||w.email)}</option>${students.filter(s=>!s.email).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></td>
+      <td class="label">${new Date(w.seen).toLocaleString()}</td><td><button class="x" title="Forget">✕</button></td></tr>`).join("")}$("add").onclick=async()=>{const name=$("nm").value.trim();if(!name){$("nm").focus();return msg("Write the name first","bad")}const{ok}=await api("POST",{name});if(ok){$("nm").value="";msg(name+" added: write their Google address beside the name","good");load()}else msg("Not added","bad")};$("nm").onkeydown=e=>{if(e.key==="Enter")$("add").click()};$("list").addEventListener("change",async e=>{const tr=e.target.closest("tr");const id=tr.dataset.id;const body=e.target.classList.contains("nm")?{id,name:e.target.value}:{id,email:e.target.value.trim()||null};const{ok,status}=await api("PUT",body);msg(ok?"Saved":status===409?"That Google address belongs to another student":"Not saved",ok?"good":"bad");load()});$("list").addEventListener("click",async e=>{if(e.target.classList.contains("cp")){const r=await fetch("/api/room-link?s="+encodeURIComponent(e.target.dataset.id));const{link}=await r.json();try{await navigator.clipboard.writeText(link);msg("Copied: "+link,"good")}catch{msg(link,"good")}return}if(!e.target.classList.contains("x"))return;const tr=e.target.closest("tr");const s=students.find(x=>x.id===tr.dataset.id);if(!confirm("Remove "+s.name+"?"))return;await api("DELETE",null,"?id="+encodeURIComponent(s.id));load()});$("wait").addEventListener("change",async e=>{const tr=e.target.closest("tr");const email=tr.dataset.email;let id=e.target.value;if(!id)return;if(id==="+"){const w=tr.cells[0].textContent.split(" · ");const r=await api("POST",{name:w.length>1?w[0]:email.split("@")[0]});id=r.d.id}const{ok}=await api("PUT",{id,email});msg(ok?email+" linked: they can sign in now":"Not linked",ok?"good":"bad");load()});$("wait").addEventListener("click",async e=>{if(!e.target.classList.contains("x"))return;await api("DELETE",null,"?pending="+encodeURIComponent(e.target.closest("tr").dataset.email));load()});$("out").onclick=async()=>{await fetch("/api/logout");location.replace("/portal/")};fetch("/api/me").then(r=>r.json()).then(w=>{$("who").textContent=w.email});load();window.mpaLessons&&mpaLessons.lab();
+</script>
+<script>
+async function bk(method="GET",q=""){const d=await(await fetch("/api/backup"+q,{method})).json().catch(()=>({}));if(q)return d;const ago=d.last?Math.round((Date.now()-d.last)/6e4):null;$("bkrepo").href="https://github.com/"+(d.repo||"markoboskoauroville/mpa-academy-data")+"/commits/main";$("bk").textContent=!d.key?"waiting for the GitHub key":d.error?"error: "+d.error:d.last?`last ${ago<1?"now":ago+" min ago"}${d.pending?" · next within a minute":" · up to date"}`:"not yet";$("bk").style.color=!d.key||d.error?"var(--red)":"var(--green)"}$("bknow").onclick=async()=>{$("bk").textContent="backing up…";await fetch("/api/backup",{method:"POST"});bk()};$("bkrestore").onclick=async()=>{if(!confirm("Replace everything (students, lessons, the Lab) with the last backup on GitHub?"))return;const r=await bk("POST","?restore=1");alert(r.ok?`Restored from ${r.from.slice(0,7)}: ${r.students} students, ${r.lessons} lessons, ${r.lab} lab items`:"Not restored: "+r.error);location.reload()};bk();setInterval(bk,3e4);
+</script>
+<script src="/portal/topbar.js?v=183"></script>
+<script src="https://speechifykeys.markobosko.org/speechify-keys.js" defer></script>
+</body>
+</html>

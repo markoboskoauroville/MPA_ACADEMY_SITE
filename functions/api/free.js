@@ -1,0 +1,1 @@
+import{json,hubFetch}from"../_lib.js";const FREE_NOTE="bba70090";export async function onRequestGet({env}){const d=await(await hubFetch(env,"/notes")).json().catch(()=>({}));const n=(d.notes||[]).find(x=>x.id===FREE_NOTE);return n?json({title:n.title,body:n.body},200,{"cache-control":"public, max-age=60"}):json({error:"gone"},404)}
